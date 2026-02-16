@@ -1,0 +1,16 @@
+nohup: ignoring input
+
+> backend@1.0.0 start
+> node server.js
+
+[dotenv@17.2.3] injecting env (17) from .env -- tip: 🔐 prevent building .env in docker: https://dotenvx.com/prebuild
+🚀 Server running on port 3000
+📍 Frontend URL: http://localhost:5173
+✅ Database connected successfully
+✅ User logged in: admin@swahilipothub.co.ke
+Get rooms error: SyntaxError: Unexpected token 'P', "Projector,"... is not valid JSON
+    at JSON.parse (<anonymous>)
+    at /home/louis-ngugi/Base-1/BS1/backend/server.js:217:33
+    at Array.map (<anonymous>)
+    at /home/louis-ngugi/Base-1/BS1/backend/server.js:208:38
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)

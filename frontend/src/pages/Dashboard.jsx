@@ -22,7 +22,7 @@ const Dashboard = () => {
         try {
             // Include date in query if we're in the 'available' view
             const queryParam = currentView === 'available' ? `?date=${selectedDate}` : '';
-            const response = await fetch(`http://localhost:3000/rooms${queryParam}`);
+            const response = await fetch(`/rooms${queryParam}`);
 
             if (!response.ok) throw new Error('Failed to fetch rooms');
 

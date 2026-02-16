@@ -11,8 +11,30 @@ const app = express();
 // Middleware
 app.use(express.json());
 app.use(cors({
-    origin: true, // Allow all origins for dev
-    credentials: true
+    origin: function (origin, callback) {
+        // Allow requests with no origin (like mobile apps or curl requests)
+        if (!origin) return callback(null, true);
+
+        const allowedOrigins = [
+            process.env.FRONTEND_URL,
+            'http://localhost:5173',
+            'http://127.0.0.1:5173',
+            'http://localhost:3000',
+            'http://127.0.0.1:3000'
+        ];
+
+        if (allowedOrigins.indexOf(origin) !== -1 || !origin) {
+            callback(null, true);
+        } else {
+            // For dev ease, we might want to just log and allow, or be strict.
+            // Let's be semi-strict but helpful.
+            console.log('Origin:', origin);
+            callback(null, true); // TEMPORARY: Allow all for debugging "Failed to fetch"
+        }
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'x-api-key']
 }));
 
 // Database connection pool
@@ -38,6 +60,22 @@ db.getConnection((err, connection) => {
         connection.release();
     }
 });
+
+// ============================================
+// MIDDLEWARE - API KEY VALIDATION
+// ============================================
+
+// API Key Middleware for Admin Routes
+const validateApiKey = (req, res, next) => {
+    const apiKey = req.headers['x-api-key'];
+
+    if (!apiKey || apiKey !== process.env.API_KEY) {
+        console.warn(`⚠️  Unauthorized API access attempt from ${req.ip}`);
+        return res.status(401).json({ error: 'Unauthorized: Invalid or missing API key' });
+    }
+
+    next();
+};
 
 // ============================================
 // ROUTES
@@ -196,7 +234,7 @@ app.get('/rooms', async (req, res) => {
             return {
                 ...room,
                 status: status,
-                amenities: JSON.parse(room.amenities || '[]')
+                amenities: typeof room.amenities === 'string' ? JSON.parse(room.amenities || '[]') : (room.amenities || []),
             };
         });
 
@@ -208,7 +246,7 @@ app.get('/rooms', async (req, res) => {
 });
 
 // ADD NEW ROOM (Admin only)
-app.post('/rooms', async (req, res) => {
+app.post('/rooms', validateApiKey, async (req, res) => {
     const { name, space, capacity, amenities } = req.body;
 
     try {
@@ -232,7 +270,7 @@ app.post('/rooms', async (req, res) => {
 });
 
 // DELETE ROOM (Admin only)
-app.delete('/rooms/:id', async (req, res) => {
+app.delete('/rooms/:id', validateApiKey, async (req, res) => {
     const { id } = req.params;
 
     try {
@@ -434,7 +472,7 @@ app.post('/book', async (req, res) => {
 });
 
 // UPDATE BOOKING STATUS (Approve/Reject)
-app.put('/bookings/:id/status', async (req, res) => {
+app.put('/bookings/:id/status', validateApiKey, async (req, res) => {
     const { id } = req.params;
     const { status } = req.body;
 
@@ -512,7 +550,7 @@ app.put('/bookings/:id/status', async (req, res) => {
 });
 
 // GET ALL BOOKINGS (Admin Only)
-app.get('/admin/bookings', async (req, res) => {
+app.get('/admin/bookings', validateApiKey, async (req, res) => {
     try {
         const [bookings] = await dbPromise.query(
             `SELECT 

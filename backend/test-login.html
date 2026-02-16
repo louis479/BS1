@@ -1,24 +1,101 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Backend Diagnostic Tool</title>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; max-width: 600px; margin: 40px auto; padding: 20px; background: #f4f7f6; }
-        .card { background: white; padding: 25px; border-radius: 12px; shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; border: 1px solid #e1e4e8; }
-        h1 { color: #2c3e50; font-size: 24px; margin-top: 0; }
-        .status { font-weight: bold; padding: 4px 8px; border-radius: 4px; font-size: 14px; }
-        .status.success { background: #d4edda; color: #155724; }
-        .status.error { background: #f8d7da; color: #721c24; }
-        .status.pending { background: #fff3cd; color: #856404; }
-        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
-        button { background: #007bff; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; width: 100%; transition: background 0.2s; }
-        button:hover { background: #0056b3; }
-        #log { font-family: monospace; background: #2d3436; color: #dfe6e9; padding: 15px; border-radius: 8px; overflow-x: auto; font-size: 13px; max-height: 200px; }
-        .log-entry { margin-bottom: 5px; border-bottom: 1px solid #444; padding-bottom: 5px; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f4f7f6;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            border: 1px solid #e1e4e8;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-top: 0;
+        }
+
+        .status {
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #log {
+            font-family: monospace;
+            background: #2d3436;
+            color: #dfe6e9;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 13px;
+            max-height: 200px;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 5px;
+        }
     </style>
 </head>
+
 <body>
 
     <div class="card">
@@ -43,7 +120,7 @@
     </div>
 
     <script>
-        const BACKEND_URL = 'http://127.0.0.1:3000';
+        const BACKEND_URL = '';
 
         function log(message, type = 'info') {
             const logEl = document.getElementById('log');
@@ -61,7 +138,7 @@
             try {
                 const res = await fetch(`${BACKEND_URL}/health`);
                 const data = await res.json();
-                
+
                 if (res.ok) {
                     resultEl.innerHTML = '<span class="status success">✅ Backend & DB: ONLINE</span>';
                     log(`Health Check Success: ${JSON.stringify(data)}`, 'success');
@@ -79,7 +156,7 @@
             const resultEl = document.getElementById('loginResult');
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
-            
+
             resultEl.innerHTML = '<span class="status pending">Authenticating...</span>';
             log(`Requesting POST /login for ${email}...`);
 
@@ -105,4 +182,5 @@
         }
     </script>
 </body>
+
 </html>

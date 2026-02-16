@@ -18,12 +18,16 @@ const AdminDashboard = () => {
         try {
             // Fetch Rooms for Today (to get dynamic status)
             const today = new Date().toLocaleDateString('en-CA');
-            const roomsRes = await fetch(`http://localhost:3000/rooms?date=${today}`);
+            const roomsRes = await fetch(`/rooms?date=${today}`);
             const roomsData = await roomsRes.json();
             setRooms(roomsData);
 
             // Fetch Admin Bookings
-            const bookingsRes = await fetch('http://localhost:3000/admin/bookings');
+            const bookingsRes = await fetch('/admin/bookings', {
+                headers: {
+                    'x-api-key': import.meta.env.VITE_API_KEY
+                }
+            });
             const bookingsData = await bookingsRes.json();
             setBookings(bookingsData);
 
@@ -80,8 +84,11 @@ const AdminDashboard = () => {
         if (!window.confirm('Are you sure you want to delete this room? This will also delete all its bookings.')) return;
 
         try {
-            const res = await fetch(`http://localhost:3000/rooms/${id}`, {
-                method: 'DELETE'
+            const res = await fetch(`/rooms/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'x-api-key': import.meta.env.VITE_API_KEY
+                }
             });
 
             if (res.ok) {
@@ -97,9 +104,12 @@ const AdminDashboard = () => {
 
     const handleAddRoom = async (roomData) => {
         try {
-            const res = await fetch('http://localhost:3000/rooms', {
+            const res = await fetch('/rooms', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': import.meta.env.VITE_API_KEY
+                },
                 body: JSON.stringify(roomData)
             });
 
@@ -121,9 +131,12 @@ const AdminDashboard = () => {
         if (!window.confirm(`Are you sure you want to ${action} this booking?`)) return;
 
         try {
-            const res = await fetch(`http://localhost:3000/bookings/${bookingId}/status`, {
+            const res = await fetch(`/bookings/${bookingId}/status`, {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': import.meta.env.VITE_API_KEY
+                },
                 body: JSON.stringify({ status: newStatus })
             });
 
@@ -139,7 +152,7 @@ const AdminDashboard = () => {
 
                 if (bookingDate && bookingDate.includes(today)) {
                     // Refresh rooms to update status
-                    const roomsRes = await fetch(`http://localhost:3000/rooms?date=${today}`);
+                    const roomsRes = await fetch(`/rooms?date=${today}`);
                     const roomsData = await roomsRes.json();
                     setRooms(roomsData);
                 }
